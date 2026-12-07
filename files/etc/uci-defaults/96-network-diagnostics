@@ -1,0 +1,50 @@
+#!/bin/sh
+# Provide authenticated LuCI shortcuts using tools already included in the image.
+set -e
+
+add_diagnostic() {
+    local section="diag_$1"
+    uci set "luci.$section=command"
+    uci set "luci.$section.name=$2"
+    uci set "luci.$section.description=$3"
+    uci set "luci.$section.command=$4"
+    uci set "luci.$section.param=${5:-0}"
+    uci set "luci.$section.public=0"
+}
+
+add_diagnostic dig 'DNS 查询（dig）' '输入域名，可指定 DNS，例如：@127.0.0.1 openwrt.org A' 'dig +time=3 +tries=1' 1
+add_diagnostic ethtool '网卡信息（ethtool）' '输入实际网卡名称，例如 eth0；PVE 虚拟网卡可能不支持部分硬件信息' 'ethtool' 1
+add_diagnostic arping 'ARP 探测（arping）' '输入同一链路的目标 IPv4，例如：-I br-lan 192.168.1.100' 'arping -c 3 -w 5' 1
+
+add_diagnostic ping4 'IPv4 连通性' '输入目标域名或 IPv4，发送 4 次探测' 'ping -4 -c 4 -W 1' 1
+add_diagnostic ping6 'IPv6 连通性' '输入目标域名或 IPv6，发送 4 次探测' 'ping6 -c 4 -W 1' 1
+add_diagnostic traceroute 'IPv4 路由跟踪' '输入目标域名或 IPv4，最多探测 8 跳' 'traceroute -4 -n -q 1 -w 1 -m 8' 1
+add_diagnostic dns_router '默认 DNS 链路测试' '经 dnsmasq 查询 openwrt.org，应转发到 AdGuard Home' 'dig +time=3 +tries=1 @127.0.0.1 openwrt.org A'
+add_diagnostic dns_adguard 'AdGuard Home DNS 测试' '直接查询本机 5335 端口，用于区分 DNS 转发和核心问题' 'dig +time=3 +tries=1 @127.0.0.1 -p 5335 openwrt.org A'
+add_diagnostic http_headers 'HTTP/HTTPS 响应头' '输入完整 URL，例如 https://openwrt.org；最多等待 10 秒' 'curl -I --connect-timeout 3 --max-time 10' 1
+add_diagnostic addresses '接口与 IP 地址' '查看所有接口的简要地址信息' 'ip -br address'
+add_diagnostic routes4 'IPv4 路由表' '查看 IPv4 全部路由表' 'ip -4 route show table all'
+add_diagnostic routes6 'IPv6 路由表' '查看 IPv6 全部路由表' 'ip -6 route show table all'
+add_diagnostic neighbors 'ARP/邻居表' '查看已发现的局域网邻居设备' 'ip neigh show'
+add_diagnostic ports '监听端口' '查看 TCP/UDP 监听端口及对应进程' 'netstat -lntup'
+add_diagnostic capture_interfaces '抓包接口列表' '列出 tcpdump 可用接口；实际抓包可使用网页终端' 'tcpdump -D'
+
+add_diagnostic uptime '运行时间与负载' '查看运行时间和系统平均负载' 'uptime'
+add_diagnostic memory '内存使用' '查看物理内存与交换空间使用情况' 'free -h'
+add_diagnostic processes '进程资源快照' '只输出一次进程 CPU/内存快照，不持续刷新' 'top -b -n 1'
+add_diagnostic disk '磁盘空间' '检查系统盘和 Docker 数据盘的可用空间' 'df -h'
+add_diagnostic inodes '磁盘 inode 使用' '排查磁盘有剩余容量但无法创建文件的情况' 'df -i'
+add_diagnostic mounts '当前挂载' '确认 /opt/docker 是否来自独立数据盘' 'mount'
+add_diagnostic blockinfo '分区与 UUID' '查看已识别文件系统、UUID 和挂载点，不修改分区' 'block info'
+
+add_diagnostic docker_containers 'Docker 容器列表' '包含正在运行与已停止的容器；Docker 未启动时会报连接失败' 'docker ps -a'
+add_diagnostic docker_images 'Docker 镜像列表' '查看已下载镜像及大小' 'docker image ls'
+add_diagnostic docker_disk 'Docker 存储占用' '查看镜像、容器和卷的空间使用；不会清理数据' 'docker system df'
+add_diagnostic docker_resources 'Docker 资源快照' '查看正在运行容器的 CPU/内存使用，只输出一次' 'docker stats --no-stream'
+
+add_diagnostic system_log '系统日志（最近 100 行）' '查看最近的系统日志，不持续跟踪' 'logread -l 100'
+add_diagnostic adguard_log 'AdGuard Home 日志' '查看最近 100 行；服务尚未启动时日志文件可能不存在' 'tail -n 100 /tmp/AdGuardHome.log'
+add_diagnostic openclash_log 'OpenClash 日志' '查看最近 100 行；服务尚未启动时日志文件可能不存在' 'tail -n 100 /tmp/openclash.log'
+
+uci commit luci
+exit 0

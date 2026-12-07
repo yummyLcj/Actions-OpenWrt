@@ -73,3 +73,11 @@ A template for building OpenWrt with GitHub Actions
 - uhttpd 不再监听 80/443，也不将 HTTP 自动跳转到 HTTPS，预留这两个端口给 Nginx Proxy Manager。
 - AdGuard Home 管理页面仍使用 3000。此改动仅预留端口，尚未预置 Nginx Proxy Manager 容器。
 - 保留旧配置升级时，需核实 /etc/config/uhttpd 的最终监听设置。
+
+## 网页网络诊断
+
+- 内置 bind-dig、ethtool、iputils-arping，通过 LuCI“系统 → 自定义命令”提供常用诊断入口，包含简体中文界面。
+- DNS 查询输入域名或 @DNS地址 域名；网卡信息输入实际网卡名；ARP 探测输入同一链路的目标 IPv4，可附加 -I 网卡名。
+- 所有入口均要求登录，不提供匿名执行地址。PVE 虚拟网卡未必提供物理网卡的速率、温度等信息；ARP 不跨路由器探测。
+
+- 预置 29 项命令：DNS/连通性/HTTP 响应头、接口/路由/邻居/监听端口、系统资源/磁盘/挂载、Docker 容器/镜像/存储/资源、系统与服务日志。需输入目标的入口有参数说明，其余可直接运行；没有预置重启、磁盘格式化或数据清理命令。
