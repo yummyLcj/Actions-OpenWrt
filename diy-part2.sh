@@ -14,7 +14,12 @@
 #sed -i 's/192.168.1.1/192.168.50.5/g' package/base-files/files/bin/config_generate
 
 # Modify default theme
-#sed -i 's/luci-theme-bootstrap/luci-theme-argon/g' feeds/luci/collections/luci/Makefile
+# Use Argon in LuCI collections so Bootstrap is not selected again by dependencies.
+for collection in luci luci-light; do
+    if [ -f "feeds/luci/collections/$collection/Makefile" ]; then
+        sed -i 's/luci-theme-bootstrap/luci-theme-argon/g' "feeds/luci/collections/$collection/Makefile"
+    fi
+done
 
 # Modify hostname
 #sed -i 's/OpenWrt/P3TERX-Router/g' package/base-files/files/bin/config_generate

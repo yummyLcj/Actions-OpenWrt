@@ -120,7 +120,8 @@ jobs:
       if: steps.compile.outputs.status == 'success' && env.UPLOAD_BIN_DIR == 'true'
       with:
         name: OpenWrt_bin${{ env.DEVICE_NAME }}${{ env.FILE_DATE }}
-        path: openwrt/bin/targets/x86/64/openwrt-x86-64-generic-squashfs-combined.img
+        if-no-files-found: error
+        path: openwrt/bin/targets/x86/64/*-ext4-combined*.img
 
     - name: Organize files
       id: organize

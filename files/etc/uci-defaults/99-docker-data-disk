@@ -1,0 +1,7 @@
+#!/bin/sh
+# Keep Docker stopped until the dedicated PVE data disk is mounted.
+uci set dockerd.globals.data_root='/opt/docker/'
+uci commit dockerd
+/etc/init.d/dockerd stop
+/etc/init.d/dockerd disable
+exit 0
