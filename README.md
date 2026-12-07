@@ -48,3 +48,11 @@ A template for building OpenWrt with GitHub Actions
 - 挂载成功后执行 df -h /opt/docker、mount，确认目录位于独立数据盘，再运行 /etc/init.d/dockerd enable 和 /etc/init.d/dockerd start。
 - 重启后检查数据盘挂载及 docker info 中的 Docker Root Dir。数据盘缺失或挂载失败时应保持 Docker 停止，避免写入系统盘；启用自启后不提供持续的挂载保护。
 - 2 GiB 数据盘的实际可用空间会略小于 2 GiB；容器绑定挂载到其他路径的数据不受此盘容量约束。
+
+## 代理组件
+
+- 使用 OpenClash（官方 master 分支）及 Mihomo Meta 通用 x86_64 核心，不再启用 Passwall2、Xray、Sing-box、独立 SS/SSR、Simple-obfs、v2ray-plugin 和 HAProxy。
+- 已选中 Firewall4 所需的 OpenClash 依赖，包括 bash、Ruby/YAML、dnsmasq-full、curl、证书、ip-full、TUN、inet-diag、nft-tproxy、unzip 和 LuCI 兼容组件；其余依赖由构建系统解析。
+- 编译时从 OpenClash 官方 core 分支下载 Mihomo，使用同一提交的 SHA-256 清单校验后内置至 /etc/openclash/core/clash_meta；下载和校验失败会停止构建。
+- OpenClash 默认未启用。安装后在“服务 → OpenClash”导入 Clash/Mihomo 配置或订阅，再启动；配置需要的规则和地理数据库可能仍需联网下载。
+- Docker 及其共用的防火墙组件保持启用，frpc/frps 内网穿透功能保持原有配置。
