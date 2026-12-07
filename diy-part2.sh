@@ -46,16 +46,6 @@ install -m 0755 "$core_workdir/clash" files/etc/openclash/core/clash_meta
 files/etc/openclash/core/clash_meta -v
 # Set the matching architecture for future updates; leave the service disabled until configured.
 sed -i "s/option core_version '0'/option core_version 'linux-amd64-compatible'/" package/openclash/luci-app-openclash/root/etc/config/openclash
-# Bundle a fixed official AdGuard Home release for x86_64.
-agh_version=v1.0.1
-agh_archive=AdGuardHome_linux_amd64.tar.gz
-agh_sha256=5e5fefff5b3126b38d5669d8a3b60b3f65d5ad94ba7464f84dd9737d8c3cc2f4
-curl -fL --retry 3 "https://github.com/AdguardTeam/AdGuardHome/releases/download/$agh_version/$agh_archive" -o "$core_workdir/$agh_archive"
-printf '%s  %s\n' "$agh_sha256" "$core_workdir/$agh_archive" | sha256sum -c -
-tar -xzf "$core_workdir/$agh_archive" -C "$core_workdir" ./AdGuardHome/AdGuardHome
-install -D -m 0755 "$core_workdir/AdGuardHome/AdGuardHome" files/usr/bin/AdGuardHome/AdGuardHome
-files/usr/bin/AdGuardHome/AdGuardHome --version
-
 # Give each build its own admin password; do not print credentials into Actions logs.
 python3 - <<'PY'
 import crypt
@@ -66,7 +56,7 @@ password = secrets.token_urlsafe(24)
 password_hash = crypt.crypt(password, crypt.mksalt(crypt.METHOD_BLOWFISH))
 if not password_hash or not password_hash.startswith(("$2a$", "$2b$", "$2y$")):
     raise RuntimeError("Unable to generate an AdGuard Home bcrypt password")
-config = pathlib.Path("files/etc/AdGuardHome.yaml")
+config = pathlib.Path("files/etc/adguardhome/adguardhome.yaml")
 text = config.read_text()
 if text.count("__ADGUARD_PASSWORD_HASH__") != 1:
     raise RuntimeError("AdGuard Home password template is missing or duplicated")
@@ -76,5 +66,3 @@ credentials = pathlib.Path("files/etc/AdGuardHome.credentials")
 credentials.write_text("username: admin\npassword: " + password + "\n")
 credentials.chmod(0o600)
 PY
-mkdir -p "$core_workdir/agh-check"
-files/usr/bin/AdGuardHome/AdGuardHome --check-config -c "$PWD/files/etc/AdGuardHome.yaml" -w "$core_workdir/agh-check"

@@ -1,15 +1,12 @@
 #!/bin/sh
 # Keep DHCP/local names on dnsmasq and forward all external DNS through AdGuard Home.
 set -e
-uci set AdGuardHome.AdGuardHome.enabled='1'
-uci set AdGuardHome.AdGuardHome.binpath='/usr/bin/AdGuardHome/AdGuardHome'
-uci set AdGuardHome.AdGuardHome.configpath='/etc/AdGuardHome.yaml'
-uci set AdGuardHome.AdGuardHome.workdir='/etc/AdGuardHome'
-uci set AdGuardHome.AdGuardHome.httpport='3000'
-uci set AdGuardHome.AdGuardHome.redirect='none'
-uci set AdGuardHome.AdGuardHome.logfile='/tmp/AdGuardHome.log'
-uci set AdGuardHome.AdGuardHome.waitonboot='0'
-uci commit AdGuardHome
+# Use the official package service and its unprivileged service account.
+uci set adguardhome.config.config_file='/etc/adguardhome/adguardhome.yaml'
+uci set adguardhome.config.work_dir='/etc/adguardhome/data'
+uci set adguardhome.config.user='adguardhome'
+uci set adguardhome.config.group='adguardhome'
+uci commit adguardhome
 
 uci set dhcp.@dnsmasq[0].port='53'
 uci set dhcp.@dnsmasq[0].noresolv='1'
@@ -26,7 +23,9 @@ uci set openclash.config.en_mode='redir-host'
 uci set openclash.config.operation_mode='redir-host'
 uci commit openclash
 
-mkdir -p /etc/AdGuardHome
-chmod 600 /etc/AdGuardHome.yaml /etc/AdGuardHome.credentials
-/etc/init.d/AdGuardHome enable
+mkdir -p /etc/adguardhome/data
+chown -R adguardhome:adguardhome /etc/adguardhome
+chmod 700 /etc/adguardhome /etc/adguardhome/data
+chmod 600 /etc/adguardhome/adguardhome.yaml /etc/AdGuardHome.credentials
+/etc/init.d/adguardhome enable
 exit 0

@@ -43,8 +43,8 @@ add_diagnostic docker_disk 'Docker 存储占用' '查看镜像、容器和卷的
 add_diagnostic docker_resources 'Docker 资源快照' '查看正在运行容器的 CPU/内存使用，只输出一次' 'docker stats --no-stream'
 
 add_diagnostic system_log '系统日志（最近 100 行）' '查看最近的系统日志，不持续跟踪' 'logread -l 100'
-add_diagnostic adguard_log 'AdGuard Home 日志' '查看最近 100 行；服务尚未启动时日志文件可能不存在' 'tail -n 100 /tmp/AdGuardHome.log'
-add_diagnostic openclash_log 'OpenClash 日志' '查看最近 100 行；服务尚未启动时日志文件可能不存在' 'tail -n 100 /tmp/openclash.log'
+add_diagnostic adguard_log 'AdGuard Home 日志' '查看系统日志中的最近 AdGuardHome 记录；服务尚未启动时可能没有记录' 'logread -l 100 -e AdGuardHome'
+add_diagnostic openclash_log 'OpenClash 日志' '查看系统日志中的最近 AdGuardHome 记录；服务尚未启动时可能没有记录' 'tail -n 100 /tmp/openclash.log'
 
 uci commit luci
 exit 0
