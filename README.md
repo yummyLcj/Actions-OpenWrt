@@ -56,3 +56,13 @@ A template for building OpenWrt with GitHub Actions
 - 编译时从 OpenClash 官方 core 分支下载 Mihomo，使用同一提交的 SHA-256 清单校验后内置至 /etc/openclash/core/clash_meta；下载和校验失败会停止构建。
 - OpenClash 默认未启用。安装后在“服务 → OpenClash”导入 Clash/Mihomo 配置或订阅，再启动；配置需要的规则和地理数据库可能仍需联网下载。
 - Docker 及其共用的防火墙组件保持启用，frpc/frps 内网穿透功能保持原有配置。
+
+## 默认 DNS 与 AdGuard Home
+
+- 编译时内置官方 AdGuard Home v1.0.1 linux/amd64 核心，校验固定 SHA-256，并调用核心检查配置。它由现有 LuCI 插件的 AdGuardHome 服务管理，不额外启用第二套服务。
+- 默认开机启动。DNS 链路：客户端 → dnsmasq（53，保留 DHCP/局域网名称）→ AdGuard Home（127.0.0.1:5335）→ 阿里 DNS/腾讯 DNS 的 DoH。过滤列表首次更新需要联网。
+- OpenClash 默认关闭 DNS 接管，使用 redir-host 模式，防止绕过 AdGuard Home 或产生转发循环。不要直接开启 DNS 接管或切换 fake-ip；如需使用，必须重新规划 DNS 链路。
+- 管理页面：http://路由器地址:3000。用户名 admin，密码每次编译随机生成，通过 SSH 执行 cat /etc/AdGuardHome.credentials 查看；同一次构建的镜像共用此初始密码，部署后可在界面更改。
+- 配置文件 /etc/AdGuardHome.yaml，工作目录 /etc/AdGuardHome，运行日志 /tmp/AdGuardHome.log。查询日志只保存在内存，统计保留一天，减少 1 GiB 系统盘写入。
+- 由于客户端查询经过 dnsmasq 转发，AdGuard Home 查询页面通常显示客户端为 127.0.0.1；手动指定其他 DNS、DoH/DoT 的设备不会被强制接管。
+- 此配置用于新装镜像；保留旧配置升级可能覆盖镜像默认值。实际首次启动和 OpenClash 联动仍需在 PVE 中验证。

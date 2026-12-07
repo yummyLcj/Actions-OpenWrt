@@ -1,0 +1,43 @@
+http:
+  address: 0.0.0.0:3000
+users:
+  - name: admin
+    password: '__ADGUARD_PASSWORD_HASH__'
+auth_attempts: 5
+block_auth_min: 15
+language: zh-cn
+dns:
+  bind_hosts:
+    - 127.0.0.1
+  port: 5335
+  ratelimit: 0
+  upstream_dns:
+    - https://dns.alidns.com/dns-query
+    - https://doh.pub/dns-query
+  bootstrap_dns:
+    - 223.5.5.5
+    - 119.29.29.29
+  fallback_dns: []
+  use_private_ptr_resolvers: false
+  serve_plain_dns: true
+  cache_size: 4194304
+filtering:
+  protection_enabled: true
+  filtering_enabled: true
+  filters_update_interval: 24
+filters:
+  - enabled: true
+    url: https://adguardteam.github.io/HostlistsRegistry/assets/filter_1.txt
+    name: AdGuard DNS filter
+    id: 1
+querylog:
+  enabled: true
+  file_enabled: false
+  interval: 24h
+statistics:
+  enabled: true
+  interval: 24h
+log:
+  enabled: true
+  file: ''
+schema_version: 35

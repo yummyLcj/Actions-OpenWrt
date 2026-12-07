@@ -1,0 +1,32 @@
+#!/bin/sh
+# Keep DHCP/local names on dnsmasq and forward all external DNS through AdGuard Home.
+set -e
+uci set AdGuardHome.AdGuardHome.enabled='1'
+uci set AdGuardHome.AdGuardHome.binpath='/usr/bin/AdGuardHome/AdGuardHome'
+uci set AdGuardHome.AdGuardHome.configpath='/etc/AdGuardHome.yaml'
+uci set AdGuardHome.AdGuardHome.workdir='/etc/AdGuardHome'
+uci set AdGuardHome.AdGuardHome.httpport='3000'
+uci set AdGuardHome.AdGuardHome.redirect='none'
+uci set AdGuardHome.AdGuardHome.logfile='/tmp/AdGuardHome.log'
+uci set AdGuardHome.AdGuardHome.waitonboot='0'
+uci commit AdGuardHome
+
+uci set dhcp.@dnsmasq[0].port='53'
+uci set dhcp.@dnsmasq[0].noresolv='1'
+uci set dhcp.@dnsmasq[0].localuse='1'
+uci set dhcp.@dnsmasq[0].cachesize='0'
+uci -q delete dhcp.@dnsmasq[0].server || true
+uci add_list dhcp.@dnsmasq[0].server='127.0.0.1#5335'
+uci commit dhcp
+
+# Do not let OpenClash bypass the filtering resolver or require fake-IP answers.
+uci set openclash.config.enable_redirect_dns='0'
+uci set openclash.config.redirect_dns='0'
+uci set openclash.config.en_mode='redir-host'
+uci set openclash.config.operation_mode='redir-host'
+uci commit openclash
+
+mkdir -p /etc/AdGuardHome
+chmod 600 /etc/AdGuardHome.yaml /etc/AdGuardHome.credentials
+/etc/init.d/AdGuardHome enable
+exit 0
