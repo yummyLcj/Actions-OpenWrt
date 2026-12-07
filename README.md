@@ -66,3 +66,10 @@ A template for building OpenWrt with GitHub Actions
 - 配置文件 /etc/AdGuardHome.yaml，工作目录 /etc/AdGuardHome，运行日志 /tmp/AdGuardHome.log。查询日志只保存在内存，统计保留一天，减少 1 GiB 系统盘写入。
 - 由于客户端查询经过 dnsmasq 转发，AdGuard Home 查询页面通常显示客户端为 127.0.0.1；手动指定其他 DNS、DoH/DoT 的设备不会被强制接管。
 - 此配置用于新装镜像；保留旧配置升级可能覆盖镜像默认值。实际首次启动和 OpenClash 联动仍需在 PVE 中验证。
+
+## Web 管理端口
+
+- 新装镜像的 LuCI 地址为 http://路由器地址:3333 或 https://路由器地址:4444，同时监听 IPv4 和 IPv6；已启用 luci-ssl 和自签名证书生成组件。
+- uhttpd 不再监听 80/443，也不将 HTTP 自动跳转到 HTTPS，预留这两个端口给 Nginx Proxy Manager。
+- AdGuard Home 管理页面仍使用 3000。此改动仅预留端口，尚未预置 Nginx Proxy Manager 容器。
+- 保留旧配置升级时，需核实 /etc/config/uhttpd 的最终监听设置。

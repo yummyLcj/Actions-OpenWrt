@@ -1,0 +1,12 @@
+#!/bin/sh
+# Reserve ports 80 and 443 for Nginx Proxy Manager.
+set -e
+uci -q delete uhttpd.main.listen_http || true
+uci -q delete uhttpd.main.listen_https || true
+uci add_list uhttpd.main.listen_http='0.0.0.0:3333'
+uci add_list uhttpd.main.listen_http='[::]:3333'
+uci add_list uhttpd.main.listen_https='0.0.0.0:4444'
+uci add_list uhttpd.main.listen_https='[::]:4444'
+uci set uhttpd.main.redirect_https='0'
+uci commit uhttpd
+exit 0
