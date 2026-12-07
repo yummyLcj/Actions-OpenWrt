@@ -76,4 +76,5 @@ credentials = pathlib.Path("files/etc/AdGuardHome.credentials")
 credentials.write_text("username: admin\npassword: " + password + "\n")
 credentials.chmod(0o600)
 PY
-files/usr/bin/AdGuardHome/AdGuardHome --check-config -c files/etc/AdGuardHome.yaml -w "$core_workdir/agh-check"
+mkdir -p "$core_workdir/agh-check"
+files/usr/bin/AdGuardHome/AdGuardHome --check-config -c "$PWD/files/etc/AdGuardHome.yaml" -w "$core_workdir/agh-check"
