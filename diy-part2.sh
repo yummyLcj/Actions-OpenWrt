@@ -52,7 +52,7 @@ agh_archive=AdGuardHome_linux_amd64.tar.gz
 agh_sha256=5e5fefff5b3126b38d5669d8a3b60b3f65d5ad94ba7464f84dd9737d8c3cc2f4
 curl -fL --retry 3 "https://github.com/AdguardTeam/AdGuardHome/releases/download/$agh_version/$agh_archive" -o "$core_workdir/$agh_archive"
 printf '%s  %s\n' "$agh_sha256" "$core_workdir/$agh_archive" | sha256sum -c -
-tar -xzf "$core_workdir/$agh_archive" -C "$core_workdir" AdGuardHome/AdGuardHome
+tar -xzf "$core_workdir/$agh_archive" -C "$core_workdir" ./AdGuardHome/AdGuardHome
 install -D -m 0755 "$core_workdir/AdGuardHome/AdGuardHome" files/usr/bin/AdGuardHome/AdGuardHome
 files/usr/bin/AdGuardHome/AdGuardHome --version
 

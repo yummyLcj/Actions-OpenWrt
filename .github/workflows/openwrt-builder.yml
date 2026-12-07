@@ -113,7 +113,11 @@ jobs:
       if: (!cancelled())
       run: |
         df -hT
-        ls openwrt/bin/targets/x86/64
+        if [ -d openwrt/bin/targets/x86/64 ]; then
+          ls -lh openwrt/bin/targets/x86/64
+        else
+          echo "Firmware output directory has not been generated; check earlier build steps."
+        fi
 
     - name: Upload bin directory
       uses: actions/upload-artifact@main
